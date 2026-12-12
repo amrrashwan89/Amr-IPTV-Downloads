@@ -1,0 +1,22 @@
+name: Publish approved Android APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve approved build
+        env:
+          GH_TOKEN: ${{ secrets.AMR_SOURCE_TOKEN }}
+        run: |
+          gh run download 49009877551 --repo amrrashwan89/Amr-IPTV --name Amr-IPTV-APK --dir apk
+          APK=$(find apk -name '*.apk' -type f -print -quit)
+          test -n "$APK"
+          cp "$APK" Amr-IPTV.apk
+      - name: Publish APK only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create android-build-40 Amr-IPTV.apk --repo "${{ github.repository }}" --title "Amr IPTV Android Build 40" --notes "Approved Android build for TV and mobile."
